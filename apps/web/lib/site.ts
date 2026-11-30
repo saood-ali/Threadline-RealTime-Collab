@@ -19,7 +19,10 @@
  * at production is worse than one with no canonical tag at all, because search
  * engines act on it.
  */
-export const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://threadline-rtc.vercel.app").replace(/\/$/, "");
+export const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://threadline-real-time-collab.vercel.app").replace(
+  /\/$/,
+  "",
+);
 
 /** The product name, as it appears in titles, share cards, and the manifest. */
 export const siteName = "Threadline";

@@ -17,7 +17,7 @@ authors:
     given-names: Saood
     alias: saood-ali
 repository-code: "https://github.com/saood-ali/Threadline-RealTime-Collab"
-url: "https://threadline-rtc.vercel.app"
+url: "https://threadline-real-time-collab.vercel.app"
 license: MIT
 version: 1.0.0
 date-released: "2026-08-15"

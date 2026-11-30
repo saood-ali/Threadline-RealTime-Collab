@@ -26,24 +26,37 @@ For Docker Compose and Kubernetes—including one or more clusters—see [`conta
 
 ## Live reference deployment
 
-This exact codebase runs at these URLs — the pattern described in [Zero-cost public preview](#zero-cost-public-preview) below, with both `apps/web` and `apps/api` on Vercel (rather than Vercel + Render) and `apps/realtime` on Cloudflare Workers:
+The live deployment follows the [zero-cost public preview setup](#zero-cost-public-preview).
 
-| Component       | Live URL                                                                                                 |
-| --------------- | -------------------------------------------------------------------------------------------------------- |
-| `apps/web`      | [`threadline-rtc.vercel.app`](https://threadline-rtc.vercel.app)                                         |
-| `apps/api`      | [`threadline-app-api.vercel.app`](https://threadline-app-api.vercel.app)                                 |
-| `apps/realtime` | [`threadline-realtime.threadline-dn.workers.dev`](https://threadline-realtime.threadline-dn.workers.dev) |
+| Component       | Host               | Live URL                                                                                       |
+| --------------- | ------------------ | ---------------------------------------------------------------------------------------------- |
+| `apps/web`      | Vercel             | [`threadline-real-time-collab.vercel.app`](https://threadline-real-time-collab.vercel.app)         |
+| `apps/api`      | Render             | [`threadline-api-iess.onrender.com`](https://threadline-api-iess.onrender.com)                      |
+| `apps/realtime` | Cloudflare Workers | [`threadline-realtime.saoodali.workers.dev`](https://threadline-realtime.saoodali.workers.dev)    |
+| Database        | MongoDB Atlas      | `threadline` database, configured through the API's `MONGODB_URI`                                 |
 
-Since `apps/api` here is also Vercel (not an always-on host), it runs as serverless functions rather than the long-lived Node process the rest of this doc assumes — everything else (the same-origin rewrite, the ABAC model, the ticket/webhook secrets) is unchanged.
+### Redeploy the live services
 
-The `apps/realtime` URL above isn't a page to open in a browser — Cloudflare Workers serves it, but the only route it exposes to a plain GET is `/health`; everything else is the WebSocket upgrade the web app performs with a signed room ticket (see [Trust boundaries](../ARCHITECTURE.md#trust-boundaries)). It's listed here for completeness, not as something a reader should click through.
+Keep the deployment env files outside the checkout with owner-only permissions. The local development files are `apps/api/.env`, `apps/web/.env.local`, and `apps/realtime/.dev.vars`.
+
+1. **Render.** Import `~/.threadline-api-secrets.env` under **Environment**. It contains the Atlas connection string, signing key, shared secrets, and production origins. Deploy the Docker service from the repository root with `apps/api/Dockerfile` and use `/health` for the health check.
+2. **Cloudflare.** The public `PERSISTENCE_WEBHOOK` is in `apps/realtime/wrangler.toml`. Keep the two matching secrets in `~/.threadline-worker.env` and run the command below from the repository root.
+3. **Vercel.** Import `~/.threadline-vercel.env` into the **Production** environment. Set the root directory to `apps/web` and override the install command with `npm ci --include=dev --workspace=@threadline/web --include-workspace-root`. Including the workspace root makes Husky available to the root `prepare` script.
+
+```bash
+npm run deploy --workspace=@threadline/realtime -- --secrets-file "$HOME/.threadline-worker.env"
+```
+
+Check [the API through Vercel](https://threadline-real-time-collab.vercel.app/api/identity/health) and [the Worker health endpoint](https://threadline-realtime.saoodali.workers.dev/health) after redeploying. To check room tickets and persistence, join the same room from two browser sessions, send a message, then reopen the room and confirm the message is still in history.
+
+The Worker exposes `/health` for deployment checks. The web app uses signed room tickets to connect to rooms. [Trust boundaries](../ARCHITECTURE.md#trust-boundaries)
 
 ## Production checklist
 
 ```mermaid
 flowchart TD
     A["1. Provision MongoDB Atlas<br/>set MONGODB_URI"] --> B["2. Generate OIDC signing JWK once<br/>set OIDC_ISSUER, COOKIE_SECURE=true"]
-    B --> C["3. Deploy apps/realtime<br/>wrangler secret put ×2"]
+    B --> C["3. Deploy apps/realtime<br/>include both Worker secrets"]
     C --> D["4. Deploy apps/web<br/>set both public origins"]
     D --> E["5. Configure a TURN key<br/>for restrictive networks"]
     B --> F["6. Configure AUTH_DELIVERY_WEBHOOK<br/>+ AUTH_DELIVERY_SECRET"]
@@ -55,12 +68,12 @@ flowchart TD
     style C fill:#2b2140,stroke:#8a63ff,color:#fff
 ```
 
-The two dotted arrows are the ones worth slowing down for — they're cross-platform values (one on Vercel/wherever `apps/api` runs, one on Cloudflare) with nothing in the code that enforces they match. Getting either wrong doesn't error at deploy time; it fails silently at runtime (every ticket rejected, or every durable event silently never persisted) — see [`operations.md`](operations.md#incidents) for two real examples.
+The dotted arrows show the values shared between the API host and Cloudflare. A mismatch can prevent room joins or event persistence after a successful deployment. [Operational incidents](operations.md#incidents)
 
 1. Provision MongoDB Atlas with a dedicated least-privilege application user and set `MONGODB_URI`.
 2. Generate an RSA signing JWK exactly once with `npm run generate:oidc-key --workspace=@threadline/api`, store its JSON as `OIDC_PRIVATE_JWK`, then deploy the Express container behind HTTPS. Set `OIDC_ISSUER` to its public canonical URL and `COOKIE_SECURE=true`.
-3. Deploy the Durable Object service with `npm run deploy --workspace=@threadline/realtime`; set secrets with `wrangler secret put`.
-4. Deploy `apps/web` to Vercel and configure both public origins using HTTPS URLs.
+3. Deploy the Durable Object service with `npm run deploy --workspace=@threadline/realtime`. For an initial deployment, pass both required Worker secrets with `-- --secrets-file /path/to/private-worker.env`.
+4. Configure Vercel with the HTTPS API and Worker origins. Set `NEXT_PUBLIC_API_ORIGIN=/api/identity` to keep browser API requests on the frontend origin.
 5. Create a Cloudflare Realtime TURN key and set its ID and API token on `apps/api` as `TURN_KEY_ID` and `TURN_KEY_API_TOKEN`. The authenticated room-ticket response generates 24-hour credentials for each room join and passes only those short-lived credentials to `PeerMesh`; the permanent API token never reaches the browser. Port 53 candidates are removed because browsers block them. If TURN is temporarily unavailable, joining falls back to direct STUN-assisted connectivity instead of failing the room ticket.
 6. Configure `AUTH_DELIVERY_WEBHOOK` and `AUTH_DELIVERY_SECRET` to a transactional-email worker. It receives the recipient and one-time action URL for a password reset. **The API does not fail fast when this is missing** — it only refuses to boot when the webhook is set without its secret. With neither set, `POST /v1/auth/password-reset/request` still answers `202` (it has to, or it would leak whether an account exists) and the token expires undelivered — so the mailed *link* silently does nothing. Account recovery itself is unaffected: it runs on [recovery codes](security.md#recovery-codes) issued at registration, which need no mail at all. Configure these two only if you want the emailed path in addition. There is no email-verification flow to configure; it was removed for exactly this reason — see [`api.md`](api.md#email-delivery).
 7. `users.username` carries a unique index that `MongoRepository.connect` builds at boot. Against a database that

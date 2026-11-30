@@ -20,7 +20,7 @@
   "navigationLinks": {
     "Repository": "https://github.com/saood-ali/Threadline-RealTime-Collab",
     "Documentation": "https://github.com/saood-ali/Threadline-RealTime-Collab/tree/main/docs",
-    "Live app": "https://threadline-rtc.vercel.app"
+    "Live app": "https://threadline-real-time-collab.vercel.app"
   },
 
   "sourceLinkTemplate": "https://github.com/saood-ali/Threadline-RealTime-Collab/blob/{gitRevision}/{path}#L{line}",

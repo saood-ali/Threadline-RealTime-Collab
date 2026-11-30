@@ -397,12 +397,15 @@ graph TB
     Browser["Browser"]
 
     subgraph vercel["Vercel"]
-        webApp["threadline-rtc.vercel.app<br/>apps/web (Next.js)"]
-        apiApp["threadline-app-api.vercel.app<br/>apps/api (Express, serverless functions)"]
+        webApp["threadline-real-time-collab.vercel.app<br/>apps/web (Next.js)"]
+    end
+
+    subgraph render["Render"]
+        apiApp["threadline-api-iess.onrender.com<br/>apps/api (Express container)"]
     end
 
     subgraph cf["Cloudflare"]
-        worker["threadline-realtime.threadline-dn.workers.dev<br/>apps/realtime Worker"]
+        worker["threadline-realtime.saoodali.workers.dev<br/>apps/realtime Worker"]
         do[("RoomDurableObject<br/>1 per room")]
     end
 
@@ -418,13 +421,14 @@ graph TB
     apiApp -.->|"when REDIS_URL is set"| redis
 
     style vercel fill:#0e1a12,stroke:#52e0a2,color:#fff
+    style render fill:#1c2b3a,stroke:#5ca4ff,color:#fff
     style cf fill:#2b2140,stroke:#8a63ff,color:#fff
     style redis fill:#2b2140,stroke:#8a63ff,color:#fff
 ```
 
-Because `apps/api` runs as Vercel serverless functions here rather than a long-lived Node process, it has no in-process state at all between requests — which is exactly why the rate limiter is backed by shared state (an atomic Redis `INCR`, or `Repository.incrementRateLimit` against Mongo) instead of an in-memory `Map`. A `Map` would silently reset per cold-started instance, making the limit inconsistent across concurrent requests. See [`security.md`](security.md#rate-limits).
+The live Render service stores rate-limit state in MongoDB with optional Redis acceleration. Shared counters survive process restarts and apply across API replicas. [Rate limits](security.md#rate-limits)
 
-That same serverless shape is what makes the Redis path here a measured trade rather than a free win: a cold instance serves its first requests before its Redis socket is ready and counts in Mongo, while a warm one counts in Redis, and the two tallies are independent. Against this deployment the effective login limit came out around 20 attempts instead of 12. It is bounded and per-IP, but it is looser — see the trade-offs table in [`../ARCHITECTURE.md`](../ARCHITECTURE.md#architectural-trade-offs-and-current-limitations).
+In the earlier Vercel Functions deployment, cold instances could count requests in MongoDB before Redis connected, while warm instances counted in Redis. The effective login limit measured roughly 20 attempts against a configured limit of 12. [Architectural trade-offs](../ARCHITECTURE.md#architectural-trade-offs-and-current-limitations)
 
 ## Where to go next
 

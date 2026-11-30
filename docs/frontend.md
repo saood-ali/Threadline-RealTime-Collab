@@ -19,7 +19,7 @@ Next.js App Router, no global state library, no server-side data fetching for au
 
 ## Screens
 
-Every distinct surface in the app, captured against the live deployment at [threadline-rtc.vercel.app](https://threadline-rtc.vercel.app). The landing page, dashboard, room chat, whiteboard, settings, and calendar are shown in the [root README](../README.md#what-the-interface-looks-like) instead of being repeated here.
+The screenshots show the app's main surfaces. The landing page, dashboard, room chat, whiteboard, settings, and calendar appear in the [root README](../README.md#what-the-interface-looks-like). [Live web app](https://threadline-real-time-collab.vercel.app)
 
 <table>
 <tr>

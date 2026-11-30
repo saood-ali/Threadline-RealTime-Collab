@@ -104,11 +104,11 @@ Threadline provides a single, unified workspace for a live call and its durable 
 
 ## Live deployment
 
-- **Web app:** [threadline-rtc.vercel.app](https://threadline-rtc.vercel.app) — create a real account and try it.
-- **Swagger UI:** [threadline-app-api.vercel.app/api-docs](https://threadline-app-api.vercel.app/api-docs) — interactive, try-it-out against the live API.
-- **ReDoc:** [threadline-app-api.vercel.app/api-docs/redoc](https://threadline-app-api.vercel.app/api-docs/redoc) — three-pane reference.
-- **Realtime:** [threadline-realtime.threadline-dn.workers.dev](https://threadline-realtime.threadline-dn.workers.dev) — the Cloudflare Worker that hosts `RoomDurableObject`. There's nothing to browse here: it's a WebSocket/signaling endpoint the web app connects to with a signed room ticket, not a page meant to be opened directly.
-- **What's actually running there:** the same code in this repository, deployed with `apps/web` and `apps/api` both on Vercel (as two separate projects) and `apps/realtime` on Cloudflare Workers — the exact topology diagrammed in [Browser-facing topology](ARCHITECTURE.md#browser-facing-topology) and detailed in [`docs/deployment.md`](docs/deployment.md#live-reference-deployment).
+- **Web app:** [threadline-real-time-collab.vercel.app](https://threadline-real-time-collab.vercel.app) — create a real account and try it.
+- **Swagger UI:** [threadline-api-iess.onrender.com/api-docs](https://threadline-api-iess.onrender.com/api-docs) — interactive, try-it-out against the live API.
+- **ReDoc:** [threadline-api-iess.onrender.com/api-docs/redoc](https://threadline-api-iess.onrender.com/api-docs/redoc) — three-pane reference.
+- **Realtime:** [threadline-realtime.saoodali.workers.dev](https://threadline-realtime.saoodali.workers.dev) — the Cloudflare Worker that hosts `RoomDurableObject`. There's nothing to browse here: it's a WebSocket/signaling endpoint the web app connects to with a signed room ticket, not a page meant to be opened directly.
+- **Hosting:** Vercel runs `apps/web`, Render runs `apps/api` with MongoDB Atlas, and Cloudflare Workers runs `apps/realtime`. [Live deployment configuration](docs/deployment.md#live-reference-deployment)
 
 ## What's included
 
@@ -160,7 +160,8 @@ Threadline provides a single, unified workspace for a live call and its durable 
 | Redis                | **Optional** ephemeral store for rate-limit windows and session `lastUsedAt` bookkeeping, behind a `Cache` port kept deliberately separate from `Repository` — unset `REDIS_URL` and both fall back to MongoDB, see [ADR-0009](docs/decisions/0009-redis-for-ephemeral-counters.md)   |
 | Cloudflare Workers   | Hosts `apps/realtime`'s fetch handler, which routes WebSocket upgrades to the right Durable Object                                                                         |
 | Durable Objects      | One authoritative, in-memory instance per room for presence and signaling — the one piece of state that can't just be "more instances of a stateless server"               |
-| Vercel               | Hosts `apps/web`, and in this project's own live deployment, `apps/api` as well                                                                                            |
+| Vercel               | Hosts the live `apps/web` Next.js deployment                                                                                                                            |
+| Render               | Hosts the live `apps/api` Express container                                                                                                                            |
 | WebRTC               | Peer-to-peer audio, video, screen share, and file transfer, mesh topology, no media server                                                                                 |
 | WebSocket            | Transport for presence and signaling, using Cloudflare's hibernatable WebSocket API                                                                                        |
 | OAuth2 / OIDC        | Threadline's first-party identity provider, Authorization Code + PKCE only                                                                                                 |
@@ -200,7 +201,7 @@ graph LR
 ```
 
 - The browser talks to `apps/web` over HTTPS with a session cookie or PAT.
-- `apps/web` proxies the API through a same-origin rewrite, so the session cookie stays first-party even though the API is a separate Vercel project.
+- `apps/web` proxies requests to Render through a same-origin rewrite, which keeps the session cookie first-party.
 - The browser opens a WebSocket **directly** to the Cloudflare Worker, authenticated by a short-lived, single-purpose signed ticket — not the session cookie.
 - The Durable Object never talks to MongoDB. It only hands events to the API over an authenticated webhook, retrying if that fails.
 - Redis is the only dashed arrow for a reason: it holds nothing that cannot be recomputed. Every operation behind it falls back to MongoDB when it is unset, unreachable, or slow, and `apps/realtime` has no Redis dependency at all.
@@ -213,7 +214,7 @@ graph LR
 - The Durable Object verifies its own signed room ticket (signature and room ID) before accepting a WebSocket upgrade.
 - The API re-checks attribute-based access control on every request, including events forwarded by the Durable Object over its internal webhook — a valid shared ingest secret proves the request came from the trusted Worker, not that the acting user embedded in the event may actually write to that room.
 - Session cookies, personal access tokens, and OIDC tokens are three genuinely different credential types with different lifetimes and capabilities — a PAT, even one scoped `admin:*`, is explicitly barred from session-only routes such as creating another PAT or listing browser sessions.
-- Two secrets are shared across two different platforms (Vercel and Cloudflare) with nothing in the code enforcing they match: `ROOM_TICKET_SECRET` and the `INTERNAL_INGEST_SECRET`/`PERSISTENCE_SECRET` pair. Getting either wrong fails silently at runtime — every ticket rejected, or every durable event silently never persisted — not at deploy time.
+- Render and Cloudflare must use the same `ROOM_TICKET_SECRET`. The API's `INTERNAL_INGEST_SECRET` must also match the Worker's `PERSISTENCE_SECRET`. A mismatch can prevent room joins or event persistence even after a successful deploy.
 - Full secrets inventory, with a diagram of exactly which secret crosses which boundary and what it authorizes: [`docs/security.md`](docs/security.md#secrets-inventory).
 
 ## Onboarding and workspace roles
@@ -304,11 +305,11 @@ Concrete numbers, not marketing — what actually happens as usage grows, and wh
 | ------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | WebRTC mesh bandwidth per participant | O(n − 1) upload connections for a room of _n_ people — a 6-person room means 5 simultaneous outbound video/audio streams from each participant's browser. Fine at the small-team scale this product targets; a 20-person room would mean 19 outbound streams per participant, which most consumer upload bandwidth can't sustain. See [ADR-0002](docs/decisions/0002-webrtc-mesh-not-sfu.md) for the SFU alternative and why it wasn't chosen.        |
 | Durable Object idle cost              | Zero ongoing compute for a room with no active WebSocket connections — Cloudflare hibernates the object between messages (`state.acceptWebSocket()`), so an idle-but-connected room costs nothing until the next message arrives. A brand-new room's Durable Object is created lazily, on the first request that names its ID.                                                                                                                        |
-| API request latency                   | Serverless cold start on Vercel for `apps/api` (a few hundred ms on a cold instance, low single-digit ms once warm) plus one MongoDB Atlas round trip per request that touches the database — every ABAC check re-queries membership rather than caching it, which is a deliberate correctness trade-off (see [Engineering principles](#engineering-principles)), not an oversight.                                                                   |
+| API request latency                   | Render's free service can add a cold start after idle time. Requests that read or write data also incur MongoDB Atlas round trips, and every ABAC check re-queries membership. See [Engineering principles](#engineering-principles). |
 | Rate limits                           | Login/register/password-reset: 5–12 requests per window per hashed IP. `POST /v1/join` (a caller-supplied secret checked against every organization in the system): 10 per 15 minutes. Backed by shared state — an atomic Redis `INCR` where `REDIS_URL` is set, an atomic Mongo counter otherwise — never process-local memory, so the limit holds across every serverless instance handling that IP. See [`docs/security.md`](docs/security.md#rate-limits), and the row below for what the Redis path costs. |
 | Horizontal scaling (Kubernetes)       | The stateless web/API tier autoscales 2–10 replicas via HPA on CPU, with a PodDisruptionBudget and a soft topology-spread preference so replicas don't collapse onto one node. `apps/realtime` doesn't scale this way at all — it isn't stateless, and Cloudflare's Durable Object placement (one instance per room, globally) is the scaling model, not replica count. See [`docs/containers-and-kubernetes.md`](docs/containers-and-kubernetes.md). |
 | Room-event history                    | The in-memory timeline broadcast to connected clients keeps the most recent 200 events per room session; the durable `RoomEvent` collection in MongoDB is unbounded and is what the activity feed and timeline actually read from after a reload.                                                                                                                                                                                                     |
-| Ephemeral cache (`REDIS_URL`)         | Removes a Mongo write from every rate-limited request and, via a 60-second claim, from every authenticated request's `lastUsedAt` bump. **Measured cost on serverless:** a cold Vercel instance serves its first requests before its Redis socket is ready and falls back to Mongo, so the two stores hold separate counts and the _effective_ login limit measured against the live deployment was ~20 attempts rather than 12. Correct, bounded, and per-IP, but genuinely looser — the fix is an HTTP-based Redis with no connection state, not a tuning knob. Unset `REDIS_URL` and the limit is exactly 12 again. See [ADR-0009](docs/decisions/0009-redis-for-ephemeral-counters.md). |
+| Ephemeral cache (`REDIS_URL`)         | Removes a Mongo write from every rate-limited request and, via a 60-second claim, from every authenticated request's `lastUsedAt` bump. In the earlier Vercel Functions deployment, a cold instance served requests before its Redis socket connected and fell back to Mongo. The two stores kept separate counts, and the measured login limit was about 20 attempts against a configured limit of 12. With `REDIS_URL` unset, MongoDB holds the shared counter. See [ADR-0009](docs/decisions/0009-redis-for-ephemeral-counters.md). |
 
 ## Real incidents found operating this
 
@@ -563,9 +564,9 @@ The three services need different configuration, summarized here — the full ta
 
 - The API validates every mandatory production setting **at boot** — Atlas connection, HTTPS-only origins, a stable RSA signing key, separate room-ticket/ingest secrets, an authenticated email-delivery webhook. It refuses to boot half-configured.
 - Generate the OIDC signing key once: `npm run generate:oidc-key --workspace=@threadline/api`. Rotating it invalidates every OIDC token issued under the old key, so it isn't done casually.
-- `apps/web` and `apps/api` can both run on Vercel, as this project's own deployment does, or `apps/api` can run on any always-on Node 22 host (Render, Docker, Kubernetes) — the same `createApp()` boots identically either way.
+- The live deployment uses Vercel for `apps/web` and a Render Docker service for `apps/api`. The same Express app can also run in Vercel Functions or on another Node 22 host.
 - `apps/realtime` deploys to Cloudflare Workers with `wrangler deploy`; its two shared secrets are set with `wrangler secret put` and must match the corresponding API values exactly.
-- Zero-cost preview path (free tiers of Vercel + MongoDB Atlas + Cloudflare, no domain purchase): see [`docs/deployment.md`](docs/deployment.md#zero-cost-public-preview).
+- The zero-cost preview uses Vercel, Render, MongoDB Atlas, and Cloudflare Workers. [Deployment guide](docs/deployment.md#zero-cost-public-preview)
 - Self-hosting the stateless web/API tier on Kubernetes instead of Vercel/Render, while Cloudflare remains the production owner of room Durable Objects: [`docs/containers-and-kubernetes.md`](docs/containers-and-kubernetes.md).
 - Exactly which URLs this project's own live deployment runs at, and how that maps onto the general deployment guide: [`docs/deployment.md`](docs/deployment.md#live-reference-deployment).
 
@@ -592,7 +593,7 @@ That answer is unchanged by `apps/api` optionally using Redis for rate-limit cou
 Nothing, live — chat, presence, and WebRTC signaling all keep working, since none of that path touches the API. New room creation, login, and durable-event history reads fail. Full breakdown: [Failure behavior](ARCHITECTURE.md#failure-behavior).
 
 **How much does this cost to run?**
-The [zero-cost public preview](docs/deployment.md#zero-cost-public-preview) path runs on free tiers of Vercel, MongoDB Atlas, and Cloudflare Workers, no domain purchase — real limits apply (cold starts, free-tier caps), but genuinely $0. This project's own [live deployment](#live-deployment) runs this way.
+The [live deployment](#live-deployment) uses the free tiers of Vercel, Render, MongoDB Atlas, and Cloudflare Workers. Provider usage limits and Render cold starts apply. [Zero-cost preview setup](docs/deployment.md#zero-cost-public-preview)
 
 **Why is there no component test suite for the frontend?**
 There is some `apps/web` coverage — the WebRTC mesh, the sound engine, and CSS-level layout guards that run in real Chromium — but nothing that mounts a page or asserts fetch-driven state. That remains the largest testing gap in the repository, named rather than hidden: see [Testing and quality gates](#testing-and-quality-gates) for exactly what it covers and what catches bugs instead.
