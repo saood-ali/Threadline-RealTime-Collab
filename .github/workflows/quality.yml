@@ -283,7 +283,16 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     continue-on-error: true
+    permissions:
+      contents: read
+      packages: read
     steps:
+      - name: Sign in to GHCR for image scans
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
       - uses: aquasecurity/setup-trivy@v0.2.6
         with:
           version: v0.69.3

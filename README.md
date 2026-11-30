@@ -178,7 +178,7 @@ Threadline provides a single, unified workspace for a live call and its durable 
 | Kubernetes           | Self-hosted production alternative to Vercel/Render for the stateless web and API tier — see [`docs/containers-and-kubernetes.md`](docs/containers-and-kubernetes.md)      |
 | GitHub Actions       | Multi-stage CI/CD pipeline: format check, lint, typecheck, test, build, and container/Kubernetes validation on every PR, plus image builds published to GHCR on `main`     |
 | GHCR                 | Container registry for published `web`/`api`/`realtime` images, built on `main` after every check passes                                                                   |
-| Trivy                | Vulnerability scan of every built container image in CI, before publish                                                                                                    |
+| Trivy                | Scans published container images in CI using read-only GHCR access                                                                                                         |
 | Vitest               | Test runner for both `apps/api` (Node environment, `supertest`) and `apps/realtime` (real Workers runtime via `@cloudflare/vitest-pool-workers`)                           |
 | Playwright           | Browser automation used throughout development for live, two-independent-browser-context manual verification — see [Testing and quality gates](#testing-and-quality-gates) |
 | ESLint               | Lint gate across all three workspaces, zero warnings allowed                                                                                                               |
