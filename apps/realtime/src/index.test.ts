@@ -6,13 +6,10 @@ import { deliveryRetryDelay, isRetryableDeliveryStatus, type Env, type RoomDurab
 const ticketSecret = new TextEncoder().encode("test-ticket-secret");
 
 beforeAll(() => {
+  const webhook = new URL((env as Cloudflare.Env).PERSISTENCE_WEBHOOK);
   fetchMock.activate();
   fetchMock.disableNetConnect();
-  fetchMock
-    .get("https://threadline-app-api.vercel.app")
-    .intercept({ path: "/v1/internal/room-events", method: "POST" })
-    .reply(202)
-    .persist();
+  fetchMock.get(webhook.origin).intercept({ path: webhook.pathname, method: "POST" }).reply(202).persist();
 });
 
 async function ticketFor(roomId: string, userId: string, username: string) {
