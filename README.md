@@ -11,7 +11,9 @@
   <img src="https://img.shields.io/badge/frontend-Next.js-000000?logo=nextdotjs&amp;logoColor=white" alt="Frontend: Next.js" />
   <img src="https://img.shields.io/badge/backend-Node.js-339933?logo=nodedotjs&amp;logoColor=white" alt="Backend: Node.js" />
   <img src="https://img.shields.io/badge/database-MongoDB-47A248?logo=mongodb&amp;logoColor=white" alt="Database: MongoDB" />
+  <img src="https://img.shields.io/badge/cache-Redis-DC382D?logo=redis&amp;logoColor=white" alt="Optional cache: Redis" />
   <img src="https://img.shields.io/badge/realtime-Cloudflare-F38020?logo=cloudflare&amp;logoColor=white" alt="Realtime: Cloudflare" />
+  <img src="https://img.shields.io/badge/manifests-Kubernetes-326CE5?logo=kubernetes&amp;logoColor=white" alt="Deployment manifests: Kubernetes" />
 </p>
 
 <p align="center">
@@ -39,13 +41,21 @@
 
 ## Tech Stack
 
+All three services use TypeScript.
+
 | Domain | Technologies |
 | --- | --- |
 | **Frontend** | TypeScript, React, Next.js |
-| **Backend** | Node.js, Express, MongoDB Atlas, optional Redis |
-| **Realtime** | Cloudflare Workers, SQLite-backed Durable Objects, WebSockets, WebRTC |
-| **Deployment** | Vercel, Render, Cloudflare, Docker Compose |
-| **Testing and CI** | Vitest, Playwright, GitHub Actions |
+| **HTTP API** | Node.js, Express, Zod, OpenAPI, Swagger UI |
+| **Authentication** | Session cookies, OpenID Connect, JWT room tickets, Argon2id |
+| **Data and caching** | MongoDB Atlas, Redis for rate limits and credential usage |
+| **Realtime** | Cloudflare Workers, SQLite-backed Durable Objects, WebSockets, WebRTC|
+| **Live hosting** | Vercel, Render, Cloudflare for realtime |
+| **Containers and infrastructure** | Docker, Docker Compose, Kubernetes manifests with Kustomize |
+| **Testing and CI** | Vitest, Supertest, Playwright, GitHub Actions, GitHub Container Registry |
+| **Logging and monitoring** | Pino |
+
+[Architecture](docs/architecture.md) 
 
 ## Quick Start
 
