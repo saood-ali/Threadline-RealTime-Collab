@@ -178,11 +178,8 @@ function isClientMessage(value: unknown): value is ClientMessage {
  * One room's live coordinator.
  *
  * There is exactly one instance per room, globally — which is what makes
- * ordering, presence, and fan-out tractable without a consensus protocol. That
- * choice is recorded in
- * [ADR 0001](../../../docs/decisions/0001-durable-objects-for-realtime.md), and
- * the hibernatable SQLite-backed storage it uses in
- * [ADR 0005](../../../docs/decisions/0005-sqlite-hibernatable-durable-object.md).
+ * ordering, presence, and fan-out tractable without a consensus protocol. See
+ * [how room state survives hibernation](../../../docs/architecture.md#durable-object-lifecycle).
  *
  * The constructor restores state inside `blockConcurrencyWhile`, so no request
  * is served against a half-restored object.

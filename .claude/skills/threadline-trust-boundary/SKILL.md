@@ -27,7 +27,7 @@ These are owned in [`.github/CODEOWNERS`](../../../.github/CODEOWNERS) precisely
 | `apps/realtime/src/index.ts` | Independent ticket verification at the realtime boundary |
 | `docs/security.md` | The written trust model those files implement |
 
-Read [`docs/security.md`](../../../docs/security.md) before editing any of them. It documents the secrets inventory and, for each secret, exactly which plane holds it and what it authorizes. Several secrets are deliberately **not** shared between planes; a change that widens one's reach is a design change requiring an ADR.
+Read [the security model](../../../docs/security.md) before editing any of them. It lists which service holds each secret and what it authorizes.
 
 ## What to check
 
@@ -69,9 +69,9 @@ npm run lint
 
 Then re-read the diff asking one question per removed line: *what was this protecting, and what protects it now?*
 
-## When this needs an ADR
+## When to update the security model
 
-Write one ([`.claude/skills/threadline-adr`](../threadline-adr/SKILL.md)) if the change:
+Explain the reason and the trade-off in the security model if the change:
 
 - introduces a new trust boundary, or removes one;
 - changes what a secret authorizes, or which plane holds it;
@@ -91,4 +91,4 @@ Write one ([`.claude/skills/threadline-adr`](../threadline-adr/SKILL.md)) if the
 - [ ] No database internals in responses
 - [ ] Rate limiting still covers the surface
 - [ ] `docs/security.md` updated
-- [ ] ADR written if a boundary moved
+- [ ] Security model updated if a boundary moved

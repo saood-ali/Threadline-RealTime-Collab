@@ -1,6 +1,6 @@
 #!/usr/bin/env sh
 # Enforces the conventional-commit convention this repository follows.
-# See CONTRIBUTING.md § Commit messages and branches, and
+# See the Contributing section in README.md and
 # scripts/verify-commit-message.mjs for the exact rules and their reasoning.
 
 node scripts/verify-commit-message.mjs "$1"

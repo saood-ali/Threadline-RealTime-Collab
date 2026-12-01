@@ -5,8 +5,7 @@
  * — for local development and for the test suite — without one. The answer is a
  * single {@link Repository} interface with an in-memory implementation and a
  * MongoDB implementation, chosen at startup by whether `MONGODB_URI` is set.
- * That decision, and the alternatives rejected, are recorded in
- * [ADR 0003](../../../docs/decisions/0003-repository-interface.md).
+ * See the [storage trade-offs](../../../docs/architecture.md#why-its-split-this-way).
  *
  * **This is the only file permitted to import the MongoDB driver.** Route
  * handlers in {@link application} depend on the interface, never on the
@@ -47,7 +46,7 @@ import type {
  * There is deliberately no public client registration endpoint, so this is how
  * the web app comes to be a known client at all. `isFirstParty` is load-bearing
  * — the authorization flow refuses anything else. See
- * [ADR 0004](../../../docs/decisions/0004-three-auth-surfaces.md).
+ * [the OpenID Connect flow](../../../docs/api.md#oidc-authorization-code-with-pkce-end-to-end).
  */
 function firstPartyWebClient(redirectUri = "http://localhost:3000/oidc/callback"): OAuthClient {
   return {

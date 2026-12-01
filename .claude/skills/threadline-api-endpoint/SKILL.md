@@ -25,7 +25,7 @@ Three edits, always together:
 
 Implementing only one is the single most common way to break this codebase, and the failure is asymmetric: miss `MemoryRepository` and every test fails immediately; miss `MongoRepository` and everything passes until deployment. TypeScript catches a missing interface implementation, so let it — add the interface method **first**, then let the two compile errors tell you what to write.
 
-Never import `mongodb` outside this file. That is [ADR 0003](../../../docs/decisions/0003-repository-interface.md).
+Keep MongoDB imports in `repository.ts` so route handlers can use either storage implementation. [Architecture](../../../docs/architecture.md#monorepo-layout)
 
 ## 3. Route — `apps/api/src/application.ts`
 

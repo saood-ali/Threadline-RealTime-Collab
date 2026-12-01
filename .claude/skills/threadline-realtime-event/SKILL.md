@@ -54,7 +54,7 @@ npm run test --workspace=@threadline/realtime
 
 [`docs/realtime.md`](../../../docs/realtime.md) is the protocol's specification. A message type that exists in code but not there will be re-litigated by the next person who reads either one.
 
-If the change alters a trust boundary, [`docs/security.md`](../../../docs/security.md) needs updating too, and it likely warrants an ADR.
+If the change alters a trust boundary, explain the reason and trade-off in [the security model](../../../docs/security.md).
 
 ## Verify
 

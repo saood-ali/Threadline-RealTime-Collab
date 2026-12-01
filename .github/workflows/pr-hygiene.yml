@@ -96,7 +96,7 @@ jobs:
             if (written.length < 40) {
               core.setFailed(
                 'The pull request description is effectively empty.\n\n' +
-                  'CONTRIBUTING.md asks for *why* the change exists and a short test plan — ' +
+                  'The Contributing section in README.md asks for *why* the change exists and a short test plan — ' +
                   'what you ran and what you observed. The diff already shows what changed.',
               );
               return;

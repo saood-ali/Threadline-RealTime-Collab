@@ -3,14 +3,6 @@ description: Propose a capability Threadline does not have yet.
 title: "feat: "
 labels: ["type: feature", "status: needs triage"]
 body:
-  - type: markdown
-    attributes:
-      value: |
-        Threadline has a deliberately small surface and an explicit
-        [roadmap](https://github.com/saood-ali/Threadline-RealTime-Collab/blob/main/docs/roadmap.md).
-        The strongest feature requests start from a concrete problem that the
-        current system makes awkward, not from a capability list.
-
   - type: textarea
     id: problem
     attributes:
@@ -55,27 +47,10 @@ body:
         - Documentation
       default: 0
 
-  - type: dropdown
-    id: architectural
-    attributes:
-      label: Does this look like an architectural decision?
-      description: >-
-        A new dependency, a new data model relationship, or a new trust boundary
-        needs an ADR in `docs/decisions/` before it needs an implementation.
-      options:
-        - "No — it fits inside the existing architecture"
-        - "Yes — new dependency"
-        - "Yes — new data model relationship"
-        - "Yes — new trust boundary between services"
-        - Not sure
-      default: 4
-
   - type: checkboxes
     id: checks
     attributes:
       label: Before submitting
       options:
-        - label: I searched existing issues and the [roadmap](https://github.com/saood-ali/Threadline-RealTime-Collab/blob/main/docs/roadmap.md), and this is not already tracked
+        - label: I checked for an existing issue for this request
           required: true
-        - label: I read the [ADRs](https://github.com/saood-ali/Threadline-RealTime-Collab/tree/main/docs/decisions) and this does not contradict a decision already made and recorded
-          required: false

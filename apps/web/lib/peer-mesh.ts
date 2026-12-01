@@ -2,9 +2,8 @@
  * The WebRTC peer mesh.
  *
  * Threadline connects every participant to every other participant directly
- * rather than routing media through a selective forwarding unit. That decision,
- * and the participant count at which it stops being the right one, is recorded
- * in [ADR 0002](../../../docs/decisions/0002-webrtc-mesh-not-sfu.md).
+ * rather than routing media through a selective forwarding unit. See
+ * [how the mesh works](../../../docs/realtime.md#webrtc-mesh).
  *
  * Media never touches Threadline's infrastructure on this path — the realtime
  * tier carries signalling only, and the only server involvement in media at all

@@ -31,7 +31,3 @@
 /Makefile                       @saood-ali
 /scripts/                       @saood-ali
 /apps/*/Dockerfile              @saood-ali
-
-# ── Architecture decision records ─────────────────────────────────────────────
-# ADRs are immutable once accepted; edits to an existing one need a second look.
-/docs/decisions/                @saood-ali

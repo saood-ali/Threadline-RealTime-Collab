@@ -50,15 +50,15 @@ Prefer a few focused commits over one enormous one, but do not split a single lo
 
 ## The pull request
 
-The template at [`.github/PULL_REQUEST_TEMPLATE.md`](../../../.github/PULL_REQUEST_TEMPLATE.md) is not a formality — CI fails a non-draft pull request whose description is effectively empty.
+CI requires a written description for pull requests that are ready for review. [Contributing](../../../README.md#contributing)
 
 What it needs:
 
 - **Why**, not what. For a bug fix, describe the symptom *before* the fix, the way the incidents in [`docs/operations.md`](../../../docs/operations.md#incidents) are written up.
 - **A test plan** — what you ran, what you observed. Not "tests pass".
-- **The trust-boundary checkboxes answered honestly.** A silent "no" and an unconsidered "no" look identical in a diff, which is why they are explicit.
+- **Any trust-boundary changes.** Say which checks changed and how you verified them.
 - **The docs you updated.** A behavior change without a doc update is incomplete, not a follow-up.
-- **An ADR** if this is an architectural decision — new dependency, new data model relationship, new trust boundary.
+- **The design trade-off** in the relevant guide if this changes a dependency, data model relationship, or trust boundary.
 
 ## What CI runs
 
@@ -86,7 +86,7 @@ The standard is in [`AGENTS.md`](../../../AGENTS.md#definition-of-done). The par
 - [ ] `npm run check` passes
 - [ ] New behavior has a test; new authorization behavior tests the denied path
 - [ ] `docs/` updated in the same change
-- [ ] ADR written if this is an architectural decision
+- [ ] Design trade-off documented for architectural changes
 - [ ] No secret, token, or connection string in the diff
 - [ ] Commit messages pass `scripts/verify-commit-message.mjs`
 - [ ] Pull request explains *why* and includes a real test plan

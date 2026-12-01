@@ -1,8 +1,7 @@
 /**
  * Time-boxed TURN credentials for WebRTC relay.
  *
- * Threadline uses a full-mesh WebRTC topology rather than an SFU
- * ([ADR 0002](../../../docs/decisions/0002-webrtc-mesh-not-sfu.md)), so media
+ * Threadline uses a [WebRTC mesh](../../../docs/realtime.md#webrtc-mesh), so media
  * normally flows peer to peer. TURN is the fallback for the participants whose
  * networks refuse to let that happen, and it is the only path on which media
  * touches infrastructure at all.

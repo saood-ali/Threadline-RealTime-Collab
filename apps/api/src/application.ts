@@ -117,8 +117,8 @@ export type AppOptions = {
    *
    * Omitted, every one of those operations goes to the repository exactly as it
    * did before — the cache is a cost optimization, never a correctness
-   * requirement. See [`cache.ts`](cache.ts) and
-   * [ADR 0009](../../../docs/decisions/0009-redis-for-ephemeral-counters.md).
+   * requirement. See [`cache.ts`](cache.ts) and the
+   * [cache fallback](../../../docs/security.md#where-the-counters-actually-live).
    */
   cache?: Cache;
   issuer: string;

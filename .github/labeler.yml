@@ -79,11 +79,6 @@
           - "apps/web/app/llms.txt/**"
           - "apps/web/app/llms-full.txt/**"
 
-"type: adr":
-  - changed-files:
-      - any-glob-to-any-file:
-          - "docs/decisions/**"
-
 "type: tests":
   - changed-files:
       - any-glob-to-any-file:

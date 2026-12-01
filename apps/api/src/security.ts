@@ -75,7 +75,7 @@ export const normalizeRecoveryCode = (value: string) => value.toUpperCase().repl
  * The S256 PKCE code challenge for a verifier.
  *
  * PKCE is mandatory on this OIDC provider — there is no implicit grant and no
- * password grant. See [ADR 0004](../../../docs/decisions/0004-three-auth-surfaces.md).
+ * password grant. See [the OpenID Connect flow](../../../docs/api.md#oidc-authorization-code-with-pkce-end-to-end).
  */
 export const pkceChallenge = (verifier: string) => createHash("sha256").update(verifier).digest("base64url");
 /**
@@ -219,8 +219,7 @@ export class OidcSigner {
    *
    * `email_verified` is passed in by the caller rather than derived here.
    * Threadline has no mail provider and therefore no verification flow, so this
-   * is honest about what it actually knows — see
-   * [ADR 0007](../../../docs/decisions/0007-no-email-verification-without-a-mail-provider.md).
+   * reflects stored verification records. See [email delivery](../../../docs/api.md#email-delivery).
    */
   async signIdToken(input: { issuer: string; audience: string; user: User; emailVerified: boolean; nonce?: string }) {
     const token = new SignJWT({

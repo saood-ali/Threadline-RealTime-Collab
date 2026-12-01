@@ -7,9 +7,6 @@
  * the route handlers in {@link application}, both implementations of
  * {@link repository.Repository}, the OpenAPI document, and the client.
  *
- * When a term here disagrees with [`docs/glossary.md`](../../../docs/glossary.md),
- * the type is correct and the glossary is stale.
- *
  * @module
  */
 
@@ -73,7 +70,7 @@ export interface Credential {
   passwordUpdatedAt: Date;
   /**
    * Retained for records predating the removal of email verification. Nothing
-   * sets it now — see [ADR 0007](../../../docs/decisions/0007-no-email-verification-without-a-mail-provider.md).
+   * sets it now. See [email delivery](../../../docs/api.md#email-delivery).
    */
   emailVerifiedAt?: Date;
 }
@@ -227,7 +224,7 @@ export interface PersonalAccessToken {
  *
  * `isFirstParty` is not decoration: there is deliberately no public client
  * registration, and the authorization flow refuses anything else. See
- * [ADR 0004](../../../docs/decisions/0004-three-auth-surfaces.md).
+ * [the OpenID Connect flow](../../../docs/api.md#oidc-authorization-code-with-pkce-end-to-end).
  */
 export interface OAuthClient {
   id: string;

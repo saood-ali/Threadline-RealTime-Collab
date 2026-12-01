@@ -17,7 +17,7 @@ The API signs a room ticket; the realtime tier verifies it **independently**. A 
 1. **Authorization goes through `apps/api/src/policy.ts`** — `canRoom`, `canOrganization`, `canInviteToOrganization`. Never infer access from an id alone, and never inline a role comparison in a route handler.
 2. **New `Repository` methods must be implemented in both `MemoryRepository` and `MongoRepository`.** Missing the first fails every test; missing the second fails only in production.
 3. **Never import `mongodb` outside `apps/api/src/repository.ts`, or `redis` outside `apps/api/src/cache.ts`.**
-4. **`Cache` is not `Repository`.** The repository is the store of record; the cache is evictable and may throw. Every `Cache` call site needs a fallback that does *more* work — never one that enforces less. Nothing authorization-related is ever cached. See [ADR-0009](../docs/decisions/0009-redis-for-ephemeral-counters.md).
+4. **`Cache` is not `Repository`.** The repository is the store of record; the cache is evictable and may throw. Every `Cache` call site needs a fallback that does *more* work — never one that enforces less. Nothing authorization-related is ever cached. See [Cache fallback](../docs/security.md#where-the-counters-actually-live).
 5. **No `any`.** ESLint treats `@typescript-eslint/no-explicit-any` as an error.
 6. **Type-only imports use `import type`.**
 7. **No secrets in `NEXT_PUBLIC_*`** — those are compiled into the client bundle.

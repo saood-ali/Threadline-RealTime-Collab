@@ -7,8 +7,7 @@
  * pressure, and the whole process may be unreachable without the API being
  * down. Folding one into the other would let a route accidentally treat an
  * evictable value as durable, which is exactly the bug this separation
- * prevents. See
- * [ADR 0009](../../../docs/decisions/0009-redis-for-ephemeral-counters.md).
+ * prevents. See the [cache fallback](../../../docs/security.md#where-the-counters-actually-live).
  *
  * **This is the only file permitted to import the Redis driver**, mirroring the
  * rule that keeps the MongoDB driver inside `repository.ts`. Route code in

@@ -110,7 +110,6 @@ These are enforced by review and by CI, not merely aspirational:
 - Architecture: ${siteLinks.architecture}
 - Security model: ${siteLinks.security}
 - HTTP API: ${siteLinks.api}
-- Architecture decision records: ${siteLinks.repository}/tree/main/docs/decisions
 - Concise index for models: ${absoluteUrl("/llms.txt")}
 
 ---

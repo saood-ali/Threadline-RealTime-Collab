@@ -287,7 +287,7 @@ if (problems.length > 0) {
   console.error(`\n${render(problems, "✖")}`);
   console.error(`  Commit message rejected.\n`);
   console.error(`  ${header}\n`);
-  console.error(`  See CONTRIBUTING.md § Commit messages and branches.`);
+  console.error(`  See the Contributing section in README.md.`);
   console.error(`  To bypass this check for one commit: git commit --no-verify\n`);
   process.exit(1);
 }

@@ -119,7 +119,7 @@ spec:
             # bookkeeping. It carries a password, so it is a Secret rather than
             # a ConfigMap value. Absent (or unreachable), the API starts anyway
             # and those operations go to MongoDB, so this must stay `optional`
-            # — see docs/decisions/0009-redis-for-ephemeral-counters.md.
+            # — see docs/security.md.
             - name: REDIS_URL
               valueFrom:
                 secretKeyRef:

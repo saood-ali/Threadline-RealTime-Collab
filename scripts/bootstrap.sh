@@ -120,6 +120,5 @@ cat <<EOF
   ${C_BOLD}Read next${C_RESET}
     README.md               what Threadline is
     docs/architecture.md    how the three services fit together
-    CONTRIBUTING.md         conventions, and what a good PR looks like
 
 EOF

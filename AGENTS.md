@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Instructions for coding agents working in this repository — Claude Code, Codex, Cursor, Copilot, Jules, Aider, and anything else that reads this file. Human contributors should read [`CONTRIBUTING.md`](CONTRIBUTING.md) instead; this file exists because agents need a different shape of context, not different rules.
+Instructions for coding agents working in this repository. For local setup and contribution basics, see the [README](README.md).
 
 Everything here is enforceable. If a suggestion in this file conflicts with what you observe in the code, the code wins and the file is a bug — say so rather than working around it silently.
 
@@ -56,7 +56,6 @@ apps/web/
 
 docs/                architecture, api, realtime, security, operations, testing, deployment,
                      troubleshooting, frontend, glossary, roadmap
-docs/decisions/      architecture decision records, numbered. Read these before proposing a redesign
 infra/               Dockerfiles are per-app; Kubernetes manifests + kustomize overlays live here
 scripts/             repository tooling. All dependency-free Node or bash
 ```
@@ -93,7 +92,7 @@ Violating any of these will be caught in review, and most are caught by CI first
 
 1. **Authorization goes through `apps/api/src/policy.ts`.** If a route reads or writes a room or organization resource, it calls `canRoom` / `canOrganization` / `canInviteToOrganization`. A handler that decides for itself is a bug whatever it concludes. Never infer access from an id alone.
 
-2. **Route handlers depend on the `Repository` interface, not on MongoDB.** Importing the `mongodb` package outside `repository.ts` is wrong — see [ADR 0003](docs/decisions/0003-repository-interface.md). `MemoryRepository` exists so the suite runs without a database; a change that only works against Mongo breaks it. The same rule holds for `redis` and `cache.ts` — and `Cache` is a *separate* port on purpose: it is evictable and may throw, so every call site must have a fallback that does more work, never one that enforces less. See [ADR 0009](docs/decisions/0009-redis-for-ephemeral-counters.md).
+2. **Route handlers depend on the `Repository` interface, not on MongoDB.** Importing the `mongodb` package outside `repository.ts` is wrong. `MemoryRepository` exists so the suite runs without a database; a change that only works against Mongo breaks it. The same rule holds for `redis` and `cache.ts` — and `Cache` is a *separate* port on purpose: it is evictable and may throw, so every call site must have a fallback that does more work, never one that enforces less. See [Storage trade-offs](docs/architecture.md#why-its-split-this-way).
 
 3. **No `any`.** ESLint is configured with `@typescript-eslint/no-explicit-any: error`. If a type is genuinely hard to express, write the awkward type and a comment explaining why — not an escape hatch.
 
@@ -122,7 +121,7 @@ docs: record the bounded history contract and where its guarantee is asserted
 
 Types: `feat fix perf refactor docs test build ci style chore revert`. Scopes: `api realtime web infra docker k8s ci build deps docs security seo dx agents test release`. The hook at `.husky/commit-msg` enforces this; `node scripts/verify-commit-message.mjs --message "…"` checks a message without committing.
 
-**Commit types decide the version.** `feat` cuts a minor, `fix`/`perf`/`revert` cut a patch, `!` or a `BREAKING CHANGE:` footer cuts a major, and everything else releases nothing — see [ADR 0010](docs/decisions/0010-releases-derived-from-commit-history.md). Run `npm run release:plan` if you are unsure what a commit will do.
+**Commit types decide the version.** `feat` cuts a minor, `fix`/`perf`/`revert` cut a patch, `!` or a `BREAKING CHANGE:` footer cuts a major, and everything else releases nothing. Run `npm run release:plan` if you are unsure what a commit will do.
 
 **Branches:** `type/short-description` — `fix/rate-limit-key`, `feat/room-membership-revoke`.
 
@@ -142,7 +141,7 @@ Types: `feat fix perf refactor docs test build ci style chore revert`. Scopes: `
 ### A new `Cache` operation
 
 1. Add the method to the `Cache` **interface** in `cache.ts`, then implement it in **both** `MemoryCache` and `RedisCache`.
-2. **Decide its degradation before using it.** Every call site must have a fallback that does *more* work, never one that enforces less — `rateLimitBucket` falls back to the repository, `shouldRecordUse` falls back to writing unconditionally. "It returns a sensible default" is not that analysis; see the worked example in [ADR 0009](docs/decisions/0009-redis-for-ephemeral-counters.md).
+2. **Decide its degradation before using it.** Every call site must have a fallback that does *more* work, never one that enforces less — `rateLimitBucket` falls back to the repository, `shouldRecordUse` falls back to writing unconditionally. See [Cache fallback](docs/security.md#where-the-counters-actually-live).
 3. Never cache an authorization decision. The credential is read from the repository on every request, and that is what keeps revocation immediate.
 4. Test it against a stub client, not a live server — the behaviour that matters is what happens when Redis misbehaves.
 
@@ -159,7 +158,7 @@ Add it to `publicRoutes` in [`apps/web/lib/site.ts`](apps/web/lib/site.ts). The 
 
 ### An architectural decision
 
-A new dependency, a new data model relationship, or a new trust boundary needs an ADR in [`docs/decisions/`](docs/decisions/README.md), numbered after the highest existing one. Follow the format of the existing records: context, decision, consequences — including what the decision **costs**, not only what it buys.
+For a new dependency, data model relationship, or trust boundary, explain the reason and trade-off in the relevant guide. Start with [Architecture](docs/architecture.md) and [Security](docs/security.md).
 
 ## Testing
 
@@ -180,7 +179,7 @@ A change is finished when all of these are true:
 - [ ] `npm run check` passes (or `make check` — same thing, better output)
 - [ ] New behavior has a test; new authorization behavior has a test for the **denied** path too
 - [ ] The relevant file in `docs/` is updated in the same change
-- [ ] An architectural decision has an ADR
+- [ ] Any new architectural trade-off is documented in the relevant guide
 - [ ] No secret, token, or connection string is in the diff
 - [ ] The commit message passes `scripts/verify-commit-message.mjs`
 - [ ] You have stated what you actually ran and what you observed — not "tests should pass"
@@ -201,7 +200,7 @@ A change is finished when all of these are true:
 
 - Do not delete or rewrite comments you do not understand.
 - Do not "clean up" code adjacent to your change. Scope discipline is a review criterion here.
-- Do not add a dependency without an ADR. This repository is deliberately conservative about them.
+- Explain new dependencies in the relevant guide.
 - Do not reformat files you did not otherwise change.
 - Do not weaken a type to make an error go away.
 - Do not commit generated output — `docs/api-reference/`, `openapi.json`, `.next/`, `worker-configuration.d.ts` changes that are pure regeneration noise.
