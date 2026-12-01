@@ -1,6 +1,8 @@
 # Deployment
 
-Deploy the web app, API, and realtime service separately. MongoDB stores accounts and room history. The Worker reaches the API over HTTPS to save room events.
+Deploy the web app, API, and realtime Worker separately. The Worker calls the API over HTTPS to save room events in MongoDB.
+
+[Live services](#live-reference-deployment) · [Production setup](#production-checklist) · [Browser API proxy](#keep-browser-authentication-same-origin)
 
 ## Live reference deployment
 

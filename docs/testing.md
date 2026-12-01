@@ -1,6 +1,6 @@
 # Testing
 
-Run these from the repository root.
+Run these commands from the repository root. The Playwright tests use Chromium to check layout. Use two signed-in browser profiles to check live collaboration. [Manual room check](#everything-the-automated-suites-dont-cover)
 
 | Command | What it checks |
 | --- | --- |

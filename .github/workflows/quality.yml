@@ -1,4 +1,4 @@
-name: CI / CD Pipeline
+name: CI
 
 on:
   pull_request:
@@ -17,7 +17,7 @@ jobs:
   #  Stage 1 — Setup
   # ──────────────────────────────────────────────────────────────
   preflight:
-    name: "🧭 Preflight"
+    name: Preflight
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -37,7 +37,7 @@ jobs:
   #  Stage 2 — Static checks (parallel)
   # ──────────────────────────────────────────────────────────────
   lint-format:
-    name: "🧹 Lint & Format"
+    name: Lint and format
     needs: [preflight]
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -52,7 +52,7 @@ jobs:
       - run: npm run lint
 
   typecheck:
-    name: "🔎 Typecheck"
+    name: Type check
     needs: [preflight]
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -66,7 +66,7 @@ jobs:
       - run: npm run typecheck
 
   security-audit:
-    name: "🔒 Security Audit"
+    name: Dependency audit
     needs: [preflight]
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -85,7 +85,7 @@ jobs:
   #  Stage 3 — Test
   # ──────────────────────────────────────────────────────────────
   test:
-    name: "🧪 Test Suites"
+    name: Tests
     needs: [lint-format, typecheck]
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -104,7 +104,7 @@ jobs:
   #  Stage 4 — Build
   # ──────────────────────────────────────────────────────────────
   build:
-    name: "🏗️ Build"
+    name: Build
     needs: [test]
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -121,7 +121,7 @@ jobs:
   #  Stage 5 — Deployment target validation (parallel)
   # ──────────────────────────────────────────────────────────────
   containers:
-    name: "🐳 Validate Container Images"
+    name: Containers
     needs: [build]
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -172,7 +172,7 @@ jobs:
         run: docker compose down --volumes --remove-orphans
 
   kubernetes:
-    name: "☸️ Validate Kubernetes Overlays"
+    name: Kubernetes
     needs: [build]
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -190,7 +190,7 @@ jobs:
   #  Stage 6 — Publish images to GHCR (main branch / manual only)
   # ──────────────────────────────────────────────────────────────
   docker-web:
-    name: "🌐 Web → GHCR"
+    name: Publish web image
     needs: [containers]
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
@@ -218,7 +218,7 @@ jobs:
             ghcr.io/${{ github.repository_owner }}/threadline-web:latest
 
   docker-api:
-    name: "🚂 API → GHCR"
+    name: Publish API image
     needs: [containers]
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
@@ -246,7 +246,7 @@ jobs:
             ghcr.io/${{ github.repository_owner }}/threadline-api:latest
 
   docker-realtime:
-    name: "⚡ Realtime → GHCR"
+    name: Publish realtime image
     needs: [containers]
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
@@ -277,7 +277,7 @@ jobs:
   #  Stage 7 — Image vulnerability scan (informational only)
   # ──────────────────────────────────────────────────────────────
   image-scan:
-    name: "🔍 Image Vulnerability Scan"
+    name: Image scan
     needs: [docker-web, docker-api, docker-realtime]
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
@@ -323,7 +323,7 @@ jobs:
   #  Stage 8 — Pipeline summary
   # ──────────────────────────────────────────────────────────────
   done:
-    name: "🎉 Pipeline Summary"
+    name: Summary
     if: always()
     needs:
       - preflight
@@ -340,78 +340,33 @@ jobs:
       - image-scan
     runs-on: ubuntu-latest
     steps:
-      - name: Write pipeline summary
+      - name: Write summary
         run: |
-          icon() {
-            case "$1" in
-              success)   echo "✅ success" ;;
-              failure)   echo "❌ failure" ;;
-              cancelled) echo "🚫 cancelled" ;;
-              skipped)   echo "⏭️ skipped" ;;
-              *)         echo "❔ $1" ;;
-            esac
-          }
-
-          RUN_URL="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
-          COMMIT_URL="${{ github.server_url }}/${{ github.repository }}/commit/${{ github.sha }}"
-
-          echo "::group::🎉 Threadline CI / CD Pipeline summary"
+          RUN_URL="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          COMMIT_URL="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/commit/$GITHUB_SHA"
 
           {
-            echo "# 🎉 Threadline CI / CD Pipeline"
-            echo ""
-            echo "| Field | Value |"
-            echo "| --- | --- |"
-            echo "| Workflow run | [\`${{ github.workflow }}\` #${{ github.run_number }}]($RUN_URL) (attempt ${{ github.run_attempt }}) |"
-            echo "| Event | \`${{ github.event_name }}\` |"
-            echo "| Branch / ref | \`${{ github.ref_name }}\` |"
-            echo "| Commit | [\`${{ github.sha }}\`]($COMMIT_URL) |"
-            echo "| Triggered by | @${{ github.actor }} |"
-            echo ""
-            echo "## Stage results"
-            echo ""
-            echo "<details open>"
-            echo "<summary><strong>Setup &amp; static checks</strong></summary>"
-            echo ""
+            echo "# CI summary"
+            echo
+            echo "[Run #$GITHUB_RUN_NUMBER]($RUN_URL) · [Commit ${GITHUB_SHA:0:7}]($COMMIT_URL)"
+            echo
             echo "| Job | Status |"
             echo "| --- | --- |"
-            echo "| 🧭 Preflight | $(icon "${{ needs.preflight.result }}") |"
-            echo "| 🧹 Lint & Format | $(icon "${{ needs.lint-format.result }}") |"
-            echo "| 🔎 Typecheck | $(icon "${{ needs.typecheck.result }}") |"
-            echo "| 🔒 Security Audit _(non-blocking)_ | $(icon "${{ needs.security-audit.result }}") |"
-            echo ""
-            echo "</details>"
-            echo ""
-            echo "<details open>"
-            echo "<summary><strong>Test, build &amp; deployment-target validation</strong></summary>"
-            echo ""
-            echo "| Job | Status |"
-            echo "| --- | --- |"
-            echo "| 🧪 Test Suites | $(icon "${{ needs.test.result }}") |"
-            echo "| 🏗️ Build | $(icon "${{ needs.build.result }}") |"
-            echo "| 🐳 Validate Container Images | $(icon "${{ needs.containers.result }}") |"
-            echo "| ☸️ Validate Kubernetes Overlays | $(icon "${{ needs.kubernetes.result }}") |"
-            echo ""
-            echo "</details>"
-            echo ""
-            echo "<details open>"
-            echo "<summary><strong>GHCR publish &amp; image scan (main branch / manual only)</strong></summary>"
-            echo ""
-            echo "| Job | Status |"
-            echo "| --- | --- |"
-            echo "| 🌐 Web → GHCR | $(icon "${{ needs.docker-web.result }}") |"
-            echo "| 🚂 API → GHCR | $(icon "${{ needs.docker-api.result }}") |"
-            echo "| ⚡ Realtime → GHCR | $(icon "${{ needs.docker-realtime.result }}") |"
-            echo "| 🔍 Image Vulnerability Scan _(non-blocking)_ | $(icon "${{ needs.image-scan.result }}") |"
-            echo ""
-            echo "</details>"
-            echo ""
-            echo "**Completed at** \`$(date -u +"%Y-%m-%dT%H:%M:%SZ")\` UTC"
+            echo "| Preflight | ${{ needs.preflight.result }} |"
+            echo "| Lint and format | ${{ needs.lint-format.result }} |"
+            echo "| Type check | ${{ needs.typecheck.result }} |"
+            echo "| Dependency audit (advisory) | ${{ needs.security-audit.result }} |"
+            echo "| Tests | ${{ needs.test.result }} |"
+            echo "| Build | ${{ needs.build.result }} |"
+            echo "| Containers | ${{ needs.containers.result }} |"
+            echo "| Kubernetes | ${{ needs.kubernetes.result }} |"
+            echo "| Publish web image | ${{ needs.docker-web.result }} |"
+            echo "| Publish API image | ${{ needs.docker-api.result }} |"
+            echo "| Publish realtime image | ${{ needs.docker-realtime.result }} |"
+            echo "| Image scan (advisory) | ${{ needs.image-scan.result }} |"
           } | tee -a "$GITHUB_STEP_SUMMARY"
 
-          echo "::endgroup::"
-
-      - name: Report overall pipeline result
+      - name: Check required jobs
         run: |
           all_ok=true
           for r in ${{ needs.preflight.result }} ${{ needs.lint-format.result }} ${{ needs.typecheck.result }} ${{ needs.test.result }} ${{ needs.build.result }} ${{ needs.containers.result }} ${{ needs.kubernetes.result }}; do
@@ -421,8 +376,8 @@ jobs:
           done
 
           if [ "$all_ok" = false ]; then
-            echo "::error title=Threadline CI / CD Pipeline::One or more required stages did not pass for ${{ github.sha }} — see the job summary above for details."
+            echo "::error::Required jobs failed. See the CI summary."
             exit 1
           fi
 
-          echo "::notice title=Threadline CI / CD Pipeline::All required stages passed for ${{ github.sha }}."
+          echo "::notice::All required jobs passed."

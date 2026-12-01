@@ -208,7 +208,7 @@ for (const [port, owner] of ports) {
 // ── Report ────────────────────────────────────────────────────────────────────
 const colour = process.stdout.isTTY && !process.env.NO_COLOR;
 const paint = (code, text) => (colour ? `[${code}m${text}[0m` : text);
-const MARK = { ok: paint(32, "✓"), warn: paint(33, "!"), fail: paint(31, "✖") };
+const MARK = { ok: paint(32, "OK  "), warn: paint(33, "WARN"), fail: paint(31, "FAIL") };
 
 const width = Math.max(...results.map((result) => result.name.length));
 

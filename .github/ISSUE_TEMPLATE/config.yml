@@ -1,17 +1,17 @@
 blank_issues_enabled: false
 contact_links:
-  - name: 🔒 Report a security vulnerability
+  - name: Report a vulnerability
     url: https://github.com/saood-ali/Threadline-RealTime-Collab/security/advisories/new
     about: >-
       Do not open a public issue for a security vulnerability. Report it
       privately through a GitHub security advisory — see SECURITY.md for the
       disclosure process and what is in scope.
-  - name: 💬 Ask a question or discuss an idea
+  - name: Ask a question
     url: https://github.com/saood-ali/Threadline-RealTime-Collab/discussions
     about: >-
       For open-ended questions, design discussions, or "is this the right
       approach" conversations that aren't yet a concrete bug or feature.
-  - name: 📚 Read the documentation first
+  - name: Read the docs
     url: https://github.com/saood-ali/Threadline-RealTime-Collab/tree/main/docs
     about: >-
       Architecture, API reference, realtime protocol, security model,

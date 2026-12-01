@@ -54,14 +54,14 @@ npx --no-install playwright install chromium 2>/dev/null || \
 # ── Verify ────────────────────────────────────────────────────────────────────
 printf '\n· verifying\n'
 if npm run --silent typecheck; then
-  printf '  \033[32m✓\033[0m typecheck passes\n'
+  printf '  \033[32mOK\033[0m typecheck passes\n'
 else
-  printf '  \033[31m✖\033[0m typecheck failed — the container is usable, but something is wrong upstream\n'
+  printf '  \033[31mERROR\033[0m typecheck failed — the container is usable, but something is wrong upstream\n'
 fi
 
 if command -v mongosh >/dev/null 2>&1; then
   if mongosh --quiet --eval 'db.adminCommand("ping").ok' "mongodb://mongo:27017/admin" >/dev/null 2>&1; then
-    printf '  \033[32m✓\033[0m MongoDB sidecar reachable at mongodb://mongo:27017\n'
+    printf '  \033[32mOK\033[0m MongoDB sidecar reachable at mongodb://mongo:27017\n'
   else
     printf '  \033[33m!\033[0m MongoDB sidecar not answering yet — it may still be starting\n'
   fi

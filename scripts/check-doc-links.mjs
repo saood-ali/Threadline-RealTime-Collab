@@ -159,12 +159,12 @@ if (!QUIET) {
 }
 
 if (problems.length === 0) {
-  console.log("  ✓ Every relative documentation link resolves.\n");
+  console.log("  OK Every relative documentation link resolves.\n");
   process.exit(0);
 }
 
 for (const { file, line, target, reason } of problems) {
-  console.error(`  ✖ ${file}:${line}`);
+  console.error(`  ERROR ${file}:${line}`);
   console.error(`      ${target}`);
   console.error(`      ${reason}\n`);
   // Surfaces as an annotation on the pull request diff when run in Actions.

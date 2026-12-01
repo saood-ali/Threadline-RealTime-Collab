@@ -22,16 +22,14 @@ fi
 echo "pre-push: typecheck"
 npm run --silent typecheck || {
   echo ""
-  echo "  ✖ Typecheck failed. Fix it, or push with THREADLINE_SKIP_PREPUSH=1 if you"
-  echo "    intend CI to be the one that catches it."
+  echo "  Type check failed. Set THREADLINE_SKIP_PREPUSH=1 to skip local checks."
   exit 1
 }
 
 echo "pre-push: tests"
 npm run --silent test || {
   echo ""
-  echo "  ✖ Tests failed. Fix it, or push with THREADLINE_SKIP_PREPUSH=1 if you"
-  echo "    intend CI to be the one that catches it."
+  echo "  Tests failed. Set THREADLINE_SKIP_PREPUSH=1 to skip local checks."
   exit 1
 }
 

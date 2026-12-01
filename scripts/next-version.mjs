@@ -39,18 +39,18 @@ const RANK = { major: 3, minor: 2, patch: 1, none: 0 };
 
 /** How each section of the generated notes is titled, in the order they appear. */
 const SECTIONS = [
-  ["breaking", "⚠️ Breaking changes"],
-  ["feat", "✨ Features"],
-  ["fix", "🐛 Fixes"],
-  ["perf", "⚡ Performance"],
-  ["revert", "⏪ Reverts"],
-  ["refactor", "♻️ Refactoring"],
-  ["docs", "📖 Documentation"],
-  ["test", "🧪 Tests"],
-  ["build", "📦 Build & dependencies"],
-  ["ci", "🤖 CI"],
-  ["style", "🎨 Style"],
-  ["chore", "🧹 Chores"],
+  ["breaking", "Breaking changes"],
+  ["feat", "Features"],
+  ["fix", "Fixes"],
+  ["perf", "Performance"],
+  ["revert", "Reverts"],
+  ["refactor", "Refactoring"],
+  ["docs", "Documentation"],
+  ["test", "Tests"],
+  ["build", "Build & dependencies"],
+  ["ci", "CI"],
+  ["style", "Style"],
+  ["chore", "Chores"],
 ];
 
 const HEADER = /^(?<type>[a-z]+)(?:\((?<scope>[^)]+)\))?(?<breaking>!)?: (?<subject>.+)$/;

@@ -9,7 +9,7 @@ name: Release
 # workflow re-tags have already been pushed, so nothing here rebuilds them.
 on:
   workflow_run:
-    workflows: ["CI / CD Pipeline"]
+    workflows: [CI]
     types: [completed]
     branches: [main]
   workflow_dispatch:
@@ -30,7 +30,7 @@ jobs:
   #  Stage 1 — Decide whether there is anything to release
   # ──────────────────────────────────────────────────────────────
   plan:
-    name: "🧮 Plan release"
+    name: Plan
     # A failed or cancelled pipeline must not produce a release. Manual runs skip
     # the check because there is no pipeline conclusion to consult.
     if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
@@ -107,7 +107,7 @@ jobs:
   #  Stage 2 — Build everything that ships with the release
   # ──────────────────────────────────────────────────────────────
   artifacts:
-    name: "📦 Build release artifacts"
+    name: Build artifacts
     needs: [plan]
     if: needs.plan.outputs.should-release == 'true'
     runs-on: ubuntu-latest
@@ -214,7 +214,7 @@ jobs:
   #  Stage 3 — Tag, publish, and attach
   # ──────────────────────────────────────────────────────────────
   publish:
-    name: "🚀 Publish release"
+    name: Publish
     needs: [plan, artifacts]
     if: needs.plan.outputs.should-release == 'true' && inputs.dry-run != true
     runs-on: ubuntu-latest
@@ -279,7 +279,7 @@ jobs:
   #  Stage 4 — Point the published images at the release
   # ──────────────────────────────────────────────────────────────
   images:
-    name: "🏷️ Tag released images"
+    name: Tag images
     needs: [plan, publish]
     if: needs.plan.outputs.should-release == 'true' && inputs.dry-run != true
     runs-on: ubuntu-latest

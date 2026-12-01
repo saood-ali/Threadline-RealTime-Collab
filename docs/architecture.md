@@ -1,6 +1,8 @@
 # System architecture
 
-Threadline separates the browser UI, the API that checks access and stores history, and the room coordinator that keeps participants in sync.
+Threadline has three services. Next.js serves the UI, Express checks access and stores history, and a Cloudflare Durable Object keeps each room in sync.
+
+[Room join](#request-lifecycle-opening-a-room) · [Data model](#data-model) · [Event delivery](#durable-event-hand-off) · [Design trade-offs](#why-its-split-this-way)
 
 ## System topology
 
@@ -20,6 +22,24 @@ flowchart LR
 - The web app proxies browser API calls through `/api/identity/*` in production. This lets the browser use a first-party session cookie. [Same-origin configuration](deployment.md#keep-browser-authentication-same-origin)
 - The API uses MongoDB as the store of record. Optional Redis holds temporary rate-limit counters and reduces writes for credential usage timestamps. Authorization always checks the repository. [Cache fallback](security.md#where-the-counters-actually-live)
 - Media and files travel over WebRTC, directly or through TURN when configured and needed. The Durable Object relays the setup messages and coordinates live room updates. [Realtime and WebRTC](realtime.md)
+
+## Request lifecycle: opening a room
+
+```mermaid
+sequenceDiagram
+    participant Web as Browser
+    participant API as Express API
+    participant Room as RoomDurableObject
+    Web->>API: GET /v1/rooms/:roomId
+    API->>API: Check read permission
+    API-->>Web: Room and effective role
+    Web->>API: POST /v1/rooms/:roomId/ticket
+    API->>API: Check join permission
+    API-->>Web: Signed room ticket
+    Web->>Room: Open WebSocket with ticket
+    Room->>Room: Verify ticket and room ID
+    Room-->>Web: room.ready with presence, events, and board
+```
 
 ## Trust boundaries at a glance
 
@@ -60,24 +80,6 @@ erDiagram
 ```
 
 A user can belong to many organizations, called workspaces in the UI. Each membership records a role and permissions such as creating rooms or scheduling. A room belongs to one organization and can grant explicit access to particular members. Room history and calendar events are scoped to that organization. Account recovery, OIDC records, and audit events also live in the API repository. [Domain types](../apps/api/src/domain.ts)
-
-## Request lifecycle: opening a room
-
-```mermaid
-sequenceDiagram
-    participant Web as Browser
-    participant API as Express API
-    participant Room as RoomDurableObject
-    Web->>API: GET /v1/rooms/:roomId
-    API->>API: Check read permission
-    API-->>Web: Room and effective role
-    Web->>API: POST /v1/rooms/:roomId/ticket
-    API->>API: Check join permission
-    API-->>Web: Signed room ticket
-    Web->>Room: Open WebSocket with ticket
-    Room->>Room: Verify ticket and room ID
-    Room-->>Web: room.ready with presence, events, and board
-```
 
 ## Durable event hand-off
 

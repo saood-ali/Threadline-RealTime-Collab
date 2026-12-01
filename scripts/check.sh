@@ -87,8 +87,8 @@ printf '\n%s── Summary%s\n\n' "$C_BOLD" "$C_RESET"
 i=0
 while [ "$i" -lt "${#STEP_NAMES[@]}" ]; do
   case "${STEP_RESULTS[$i]}" in
-    ok) printf '  %s✓%s %s\n' "$C_GREEN" "$C_RESET" "${STEP_NAMES[$i]}" ;;
-    fail) printf '  %s✖%s %s\n' "$C_RED" "$C_RESET" "${STEP_NAMES[$i]}" ;;
+    ok) printf '  %sOK%s %s\n' "$C_GREEN" "$C_RESET" "${STEP_NAMES[$i]}" ;;
+    fail) printf '  %sERROR%s %s\n' "$C_RED" "$C_RESET" "${STEP_NAMES[$i]}" ;;
     skip) printf '  %s–  %s (skipped)%s\n' "$C_DIM" "${STEP_NAMES[$i]}" "$C_RESET" ;;
   esac
   i=$((i + 1))

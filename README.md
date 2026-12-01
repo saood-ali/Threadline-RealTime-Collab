@@ -1,54 +1,92 @@
 # Threadline
 
-Threadline gives small engineering teams a room for live calls, shared work, and the history they want to revisit afterward. You can share your screen, sketch on a whiteboard, or edit notes and code together while you talk.
+<div align="center">
+  <img src="docs/threadline-icon.png" alt="Threadline app icon" width="120" height="120" />
+  <h3>Real-Time Collaboration for Engineering Teams</h3>
+  <p>Meet, share your screen, and work together in a room that keeps your chat, notes, code, and whiteboard ready for the next session.</p>
+</div>
 
-[**Open the live app**](https://threadline-real-time-collab.vercel.app) · [Explore the API](https://threadline-api-iess.onrender.com/api-docs) · [Read the architecture](docs/architecture.md)
+<p align="center">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="License: MIT" /></a>
+  <img src="https://img.shields.io/badge/frontend-Next.js-000000?logo=nextdotjs&amp;logoColor=white" alt="Frontend: Next.js" />
+  <img src="https://img.shields.io/badge/backend-Node.js-339933?logo=nodedotjs&amp;logoColor=white" alt="Backend: Node.js" />
+  <img src="https://img.shields.io/badge/database-MongoDB-47A248?logo=mongodb&amp;logoColor=white" alt="Database: MongoDB" />
+  <img src="https://img.shields.io/badge/realtime-Cloudflare-F38020?logo=cloudflare&amp;logoColor=white" alt="Realtime: Cloudflare" />
+</p>
 
-![A Threadline room with call controls and a shared whiteboard](docs/screenshots/room-whiteboard.png)
+<p align="center">
+  <a href="https://threadline-real-time-collab.vercel.app"><strong>Live Demo</strong></a> ·
+  <a href="docs/frontend.md#screens">Screenshots</a> ·
+  <a href="https://threadline-api-iess.onrender.com/api-docs">API Explorer</a>
+</p>
 
-## Try a room
+## Key Features
 
-1. Create an account and save your recovery codes. Create a workspace, then choose **New room**.
-2. Open the room and select **Join room**. Send a chat message or draw on the whiteboard.
-3. Reopen the room and join again to see the saved chat and board. To see updates across two browser profiles, copy the invite code from the workspace's **Members** page and use it to join with a second account.
+### Live Rooms
 
-Rooms also support direct file transfers between participants. Outside the room, workspaces have a calendar, an activity feed, and controls for who can access restricted rooms. [More screenshots](docs/frontend.md#screens)
+- **Audio and video calls.** Join a room, see who’s online, and share your screen.
+- **Direct file transfer.** Send files to connected participants through WebRTC.
 
-## How it works
+### Shared Work
 
-| Service | What it does | Start reading |
-| --- | --- | --- |
-| **Web** · Next.js on Vercel | Renders the workspace and connects browsers for calls, screen sharing, and files. | [Room UI](apps/web/components/room-workspace.tsx) |
-| **API** · Express on Render, with MongoDB | Manages accounts, checks permissions, and stores room history. | [Room access policy](apps/api/src/policy.ts) |
-| **Realtime** · Cloudflare Workers | Runs one Durable Object per room for presence, live updates, and WebRTC setup. | [Room coordinator](apps/realtime/src/index.ts) |
+- **Chat and whiteboard.** Discuss ideas and sketch them together.
+- **Notes and code.** Edit together and reopen the room later to continue.
 
-- **Joining takes two checks.** The API checks room access before signing a short-lived ticket. The room coordinator verifies that ticket before opening a WebSocket. [Room join flow](docs/architecture.md#request-lifecycle-opening-a-room)
-- **Live updates and history take different paths.** Participants see updates immediately. The room queues events in SQLite and retries temporary API failures. Notes and code are saved in history as snapshots. The room coordinator keeps the current whiteboard so it can reopen where you left it. [Event delivery](docs/realtime.md#persistence-and-retries)
-- **Calls are built for small groups.** Each browser opens a WebRTC connection to each peer. That keeps media out of the app servers and increases the bandwidth each participant needs as the room grows. [WebRTC mesh](docs/realtime.md#webrtc-mesh)
+### Workspace Management
 
-## Running it locally
+- **Team access.** Invite teammates, assign roles, and restrict who can join a room.
+- **Calendar and activity.** Schedule sessions and see recent changes across rooms.
 
-Clone the repository and run these commands from its root with Node.js 22 or newer and npm.
+## Tech Stack
+
+| Domain | Technologies |
+| --- | --- |
+| **Frontend** | TypeScript, React, Next.js |
+| **Backend** | Node.js, Express, MongoDB Atlas, optional Redis |
+| **Realtime** | Cloudflare Workers, SQLite-backed Durable Objects, WebSockets, WebRTC |
+| **Deployment** | Vercel, Render, Cloudflare, Docker Compose |
+| **Testing and CI** | Vitest, Playwright, GitHub Actions |
+
+## Quick Start
+
+Use Node.js 22 or newer.
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/saood-ali/Threadline-RealTime-Collab.git
+cd Threadline-RealTime-Collab
+```
+
+### 2. Install dependencies
 
 ```bash
 npm ci
+```
+
+### 3. Start the services
+
+```bash
 test -f apps/realtime/.dev.vars || cp apps/realtime/.dev.vars.example apps/realtime/.dev.vars
 npm run dev
 ```
 
-Open [localhost:3000](http://localhost:3000). The API runs on port 4000 and realtime on port 8787. The API keeps local data in memory, so restarting it clears accounts and rooms. For persistent local data, use [Docker Compose](docs/containers-and-kubernetes.md#docker-compose).
+Open [localhost:3000](http://localhost:3000) and create a room. The local API stores data in memory. Use Docker Compose to keep accounts and rooms between restarts. [Room walkthrough](docs/frontend.md#try-a-room) · [Docker Compose](docs/containers-and-kubernetes.md#docker-compose)
 
-If setup fails, run `npm run doctor`. Run `npm run check` for formatting, lint, types, tests, and a production build. [Troubleshooting](docs/troubleshooting.md) · [Test guide](docs/testing.md)
+## Documentation
 
-## Project guides
+- **System design.** Follow a room join from the browser to the API and the room coordinator. [Architecture](docs/architecture.md) · [Realtime](docs/realtime.md)
+- **API and permissions.** Find endpoints, request schemas, and access rules. [API guide](docs/api.md) · [Security model](docs/security.md)
+- **Running the app.** Find test commands, hosting instructions, and production incident notes. [Testing](docs/testing.md) · [Deployment](docs/deployment.md) · [Operations](docs/operations.md#incidents)
 
-- [Architecture](docs/architecture.md) · [API](docs/api.md) · [Realtime and WebRTC](docs/realtime.md)
-- [Deployment](docs/deployment.md) · [Incident notes](docs/operations.md#incidents)
+### Contributing
 
-## Contributing
+Run `npm run check`. Explain why you made the change and what you verified. Use Conventional Commits for the title and commits. [Git hooks](scripts/README.md#git-hooks) · [Report a bug](https://github.com/saood-ali/Threadline-RealTime-Collab/issues) · [Report a vulnerability](SECURITY.md)
 
-Use Conventional Commits for commits and pull request titles, for example `fix(web): keep chat in sync`. In your pull request, explain why you made the change and list the checks you ran. Run `npm run docs:links` when updating Markdown. [Git hooks and releases](scripts/README.md)
+---
 
-Report bugs in GitHub Issues and vulnerabilities privately. [Issues](https://github.com/saood-ali/Threadline-RealTime-Collab/issues) · [Security reporting](SECURITY.md)
-
-Released under the [MIT License](LICENSE).
+<div align="center">
+  <strong>Built by <a href="https://github.com/saood-ali">Saood Ali</a></strong>
+  <br />
+  <a href="LICENSE">MIT License</a>
+</div>

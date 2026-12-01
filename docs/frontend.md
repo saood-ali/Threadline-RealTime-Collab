@@ -1,6 +1,14 @@
 # Frontend
 
-The web app uses the Next.js App Router. Signed-in pages render in the browser and call the API through a shared typed client. Start with the [route files](../apps/web/app/) or see it running in the [live app](https://threadline-real-time-collab.vercel.app).
+The web app uses the Next.js App Router and a shared TypeScript client for API calls. [Live app](https://threadline-real-time-collab.vercel.app) · [Route tree](#route-tree) · [Room workspace](#room-workspace)
+
+## Try a room
+
+1. Create an account, save your recovery codes, and create a workspace.
+2. Choose **New room**, then select **Join room**. Send a message or draw on the board.
+3. For a two-person demo, copy the workspace invite code from **Members**. Redeem it with a second account in a separate browser profile and join the same room.
+
+Reopen and join the room again to see the saved chat and board.
 
 ## Screens
 

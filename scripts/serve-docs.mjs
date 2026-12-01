@@ -20,7 +20,7 @@ const ROOT = join(REPO_ROOT, "docs", "api-reference");
 const PORT = Number.parseInt(process.env.PORT ?? "8080", 10);
 
 if (!existsSync(join(ROOT, "index.html"))) {
-  console.error(`\n  ✖ ${ROOT} has no index.html.\n\n    Run \`npm run docs\` first.\n`);
+  console.error(`\n  ERROR ${ROOT} has no index.html.\n\n    Run \`npm run docs\` first.\n`);
   process.exit(1);
 }
 
@@ -77,7 +77,7 @@ server.listen(PORT, "127.0.0.1", () => {
 
 server.on("error", (error) => {
   if (error.code === "EADDRINUSE") {
-    console.error(`\n  ✖ Port ${PORT} is already in use.\n\n    PORT=${PORT + 1} npm run docs:serve\n`);
+    console.error(`\n  ERROR Port ${PORT} is already in use.\n\n    PORT=${PORT + 1} npm run docs:serve\n`);
     process.exit(1);
   }
   throw error;

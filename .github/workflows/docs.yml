@@ -1,4 +1,4 @@
-name: Documentation
+name: Docs
 
 on:
   push:
@@ -39,7 +39,7 @@ jobs:
   #  Build the reference, and fail on a broken link or a missing export
   # ──────────────────────────────────────────────────────────────
   build:
-    name: "📖 Build API reference"
+    name: Build reference
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -82,7 +82,7 @@ jobs:
   #  Publish to GitHub Pages (main only)
   # ──────────────────────────────────────────────────────────────
   deploy:
-    name: "🚀 Publish to GitHub Pages"
+    name: Publish Pages
     needs: [build]
     # `workflow_dispatch` lets a caller pick any ref, and `github.ref` reflects
     # whatever they picked — so excluding pull requests alone would still allow
@@ -105,7 +105,7 @@ jobs:
   #  Check that documentation links still resolve
   # ──────────────────────────────────────────────────────────────
   links:
-    name: "🔗 Check documentation links"
+    name: Check links
     runs-on: ubuntu-latest
     timeout-minutes: 10
     # Strict. Only relative in-repository links are checked — external URLs are

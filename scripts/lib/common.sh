@@ -31,9 +31,9 @@ fi
 # ── Output ────────────────────────────────────────────────────────────────────
 heading() { printf '\n%s▸ %s%s\n' "$C_BOLD$C_BLUE" "$*" "$C_RESET"; }
 step() { printf '%s·%s %s\n' "$C_DIM" "$C_RESET" "$*"; }
-ok() { printf '%s✓%s %s\n' "$C_GREEN" "$C_RESET" "$*"; }
+ok() { printf '%sOK%s %s\n' "$C_GREEN" "$C_RESET" "$*"; }
 warn() { printf '%s!%s %s\n' "$C_YELLOW" "$C_RESET" "$*" >&2; }
-err() { printf '%s✖%s %s\n' "$C_RED" "$C_RESET" "$*" >&2; }
+err() { printf '%sERROR%s %s\n' "$C_RED" "$C_RESET" "$*" >&2; }
 note() { printf '  %s%s%s\n' "$C_DIM" "$*" "$C_RESET"; }
 
 die() {

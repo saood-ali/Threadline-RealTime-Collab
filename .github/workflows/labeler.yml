@@ -25,7 +25,7 @@ jobs:
   #  Apply path-based labels from .github/labeler.yml
   # ──────────────────────────────────────────────────────────────
   path-labels:
-    name: "🏷️ Path labels"
+    name: Path labels
     if: github.event_name == 'pull_request_target'
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -44,7 +44,7 @@ jobs:
   #  Apply a size label derived from the diff
   # ──────────────────────────────────────────────────────────────
   size-label:
-    name: "📏 Size label"
+    name: Size label
     if: github.event_name == 'pull_request_target'
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -98,7 +98,7 @@ jobs:
   #  Reconcile the repository's label set with .github/labels.yml
   # ──────────────────────────────────────────────────────────────
   sync-label-set:
-    name: "🔄 Sync label set"
+    name: Sync labels
     # Same reasoning as the Pages deployment: a manually dispatched run can name
     # any ref, and this job writes repository-wide state from a manifest checked
     # out of that ref. Only `main`'s manifest is authoritative.

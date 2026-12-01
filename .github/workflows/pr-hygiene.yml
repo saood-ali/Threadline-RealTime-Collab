@@ -1,4 +1,4 @@
-name: PR Hygiene
+name: PR checks
 
 on:
   pull_request:
@@ -13,7 +13,7 @@ concurrency:
 
 jobs:
   title:
-    name: "✍️ Pull request title"
+    name: Title
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -28,7 +28,7 @@ jobs:
         run: node scripts/verify-commit-message.mjs --message "$PR_TITLE"
 
   commits:
-    name: "📜 Commit messages"
+    name: Commits
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -68,7 +68,7 @@ jobs:
           exit "$status"
 
   description:
-    name: "📝 Description"
+    name: Description
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

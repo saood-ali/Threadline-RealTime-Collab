@@ -1,4 +1,4 @@
-name: 📚 Documentation issue
+name: Documentation issue
 description: Something in the docs is wrong, stale, missing, or misleading.
 title: "docs: "
 labels: ["type: docs", "status: needs triage"]

@@ -16,4 +16,4 @@ TypeDoc builds this reference from the project's TypeScript. For a tour and loca
 
 ## Build the reference
 
-Run `npm run docs` to generate `docs/api-reference/` or `npm run docs:serve` to view it locally. The Documentation workflow publishes the reference and OpenAPI spec from `main` to GitHub Pages.
+Run `npm run docs` to generate `docs/api-reference/` or `npm run docs:serve` to view it locally. The Docs workflow publishes the reference and OpenAPI spec from `main` to GitHub Pages.

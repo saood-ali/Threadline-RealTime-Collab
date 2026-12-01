@@ -172,7 +172,7 @@ function stripGitNoise(raw) {
 const message = stripGitNoise(readMessage(process.argv.slice(2)));
 
 if (message.length === 0) {
-  console.error("\n  ✖ The commit message is empty.\n");
+  console.error("\n  ERROR The commit message is empty.\n");
   process.exit(1);
 }
 
@@ -284,7 +284,7 @@ if (warnings.length > 0) {
 }
 
 if (problems.length > 0) {
-  console.error(`\n${render(problems, "✖")}`);
+  console.error(`\n${render(problems, "ERROR")}`);
   console.error(`  Commit message rejected.\n`);
   console.error(`  ${header}\n`);
   console.error(`  See the Contributing section in README.md.`);

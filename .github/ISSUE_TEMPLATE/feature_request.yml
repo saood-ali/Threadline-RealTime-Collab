@@ -1,4 +1,4 @@
-name: ✨ Feature request
+name: Feature request
 description: Propose a capability Threadline does not have yet.
 title: "feat: "
 labels: ["type: feature", "status: needs triage"]

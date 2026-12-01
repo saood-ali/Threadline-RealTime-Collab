@@ -190,7 +190,7 @@ if (warnings.length > 0) {
 
 if (errors.length > 0) {
   console.error(`\n  Commit blocked — ${errors.length} problem${errors.length === 1 ? "" : "s"} in staged files:\n`);
-  console.error(`${render(errors, "✖")}\n`);
+  console.error(`${render(errors, "ERROR")}\n`);
   console.error(`  To bypass this check for one commit: git commit --no-verify\n`);
   process.exit(1);
 }

@@ -1,16 +1,18 @@
 # Realtime and WebRTC
 
-The Cloudflare Worker routes each room to one [Durable Object](../apps/realtime/src/index.ts). It keeps track of participants, broadcasts changes, and passes WebRTC setup messages between browsers. The browsers handle audio, video, screen sharing, and file transfer.
+One Durable Object per room tracks who is connected, broadcasts updates, and relays WebRTC setup messages. The browsers handle calls and file transfer. [Worker source](../apps/realtime/src/index.ts)
+
+[Joining](#joining-a-room) · [WebSocket messages](#websocket-protocol) · [Saving history](#persistence-and-retries) · [WebRTC](#webrtc-mesh)
+
+## Joining a room
+
+The browser requests a signed ticket from the API and opens `/rooms/:roomId?ticket=…` over WebSocket. The Durable Object verifies the HS256 signature, expiry, and room ID before accepting it. A missing ticket returns `401` and an invalid ticket returns `403`. The coordinator attaches the verified identity to the socket and uses it for later messages. [Full room join flow](architecture.md#request-lifecycle-opening-a-room)
 
 ## RoomDurableObject
 
 - **Presence follows connections.** Each WebSocket has a connection ID and an attachment with the verified user, role, join time, and screen-share state. The object restores presence from attachments after hibernation. Joining from two devices creates two connections, with one join event for the first connection and one leave event after the last.
 - **Recent state survives hibernation.** SQLite-backed storage holds the last 250 events, the current board, and pending API deliveries. `room.ready` includes the most recent 100 events and the board in a separate field.
 - **Closed sockets can still appear in Cloudflare's socket list.** The close handler excludes the departing socket when rebuilding presence. Broadcast also skips failed sends so one closing connection cannot prevent delivery to the rest of the room or stop the leave event from being recorded. [Incident notes](operations.md#incident-stale-presence-after-disconnect-and-the-whiteboard-off-tab-loss)
-
-## Joining a room
-
-The browser requests a signed ticket from the API and opens `/rooms/:roomId?ticket=…` over WebSocket. The Durable Object verifies the HS256 signature, expiry, and room ID before accepting it. A missing ticket returns `401` and an invalid ticket returns `403`. The coordinator attaches the verified identity to the socket and uses it for later messages. [Full room join flow](architecture.md#request-lifecycle-opening-a-room)
 
 ## WebSocket protocol
 

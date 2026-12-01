@@ -62,12 +62,12 @@ What it needs:
 
 ## What CI runs
 
-| Workflow | Gates a merge? | What it does |
-| --- | --- | --- |
-| CI / CD Pipeline | ✅ | preflight → lint/format, typecheck, security audit → tests → build → container and Kubernetes validation |
-| PR Hygiene | ✅ | pull request title, every commit message, non-empty description |
-| Documentation | ✅ | TypeDoc builds with strict validation; every relative markdown link resolves |
-| Labels | — | path labels and a size label |
+| Workflow | What it does |
+| --- | --- |
+| CI | Lint, type checks, tests, build, container checks, and Kubernetes validation |
+| PR checks | Validate the title, commits, and description |
+| Docs | Build the TypeDoc reference and check links |
+| Labels | Add path and size labels |
 
 The container and Kubernetes jobs run on every pull request. `docker compose build` and `npm run k8s:validate` reproduce them locally.
 

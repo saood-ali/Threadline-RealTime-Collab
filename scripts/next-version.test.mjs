@@ -123,10 +123,10 @@ describe("release planner", () => {
     commit("fix: correct a typo");
 
     const { notes } = plan();
-    expect(notes).toContain("### ✨ Features");
+    expect(notes).toContain("### Features");
     expect(notes).toContain("**realtime:** add a message type");
-    expect(notes).toContain("### 🐛 Fixes");
-    expect(notes.indexOf("### ✨ Features")).toBeLessThan(notes.indexOf("### 🐛 Fixes"));
+    expect(notes).toContain("### Fixes");
+    expect(notes.indexOf("### Features")).toBeLessThan(notes.indexOf("### Fixes"));
   });
 
   it("starts from 0.0.0 in a repository that has never been released", () => {

@@ -1,5 +1,7 @@
 # Operations
 
+Start with the service health checks, then join a room and verify that a sent message appears in history after reload. [Health checks](#monitoring-and-health-checks) · [Incidents](#incidents) · [Username cleanup](#runbook-resolving-duplicate-usernames)
+
 ## Monitoring and health checks
 
 | Check | What it confirms |

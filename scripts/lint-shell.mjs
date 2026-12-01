@@ -53,7 +53,7 @@ let failures = 0;
 for (const file of files) {
   const parse = spawnSync("bash", ["-n", file], { cwd: REPO_ROOT, encoding: "utf8" });
   if (parse.status !== 0) {
-    console.error(`\n  ✖ ${file} — syntax error\n`);
+    console.error(`\n  ERROR ${file} — syntax error\n`);
     console.error((parse.stderr || "").replace(/^/gm, "      "));
     failures += 1;
     continue;
@@ -67,7 +67,7 @@ for (const file of files) {
   });
 
   if (lint.status !== 0) {
-    console.error(`\n  ✖ ${file} — shellcheck\n`);
+    console.error(`\n  ERROR ${file} — shellcheck\n`);
     console.error((lint.stdout || lint.stderr || "").replace(/^/gm, "  "));
     failures += 1;
   }

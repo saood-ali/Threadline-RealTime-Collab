@@ -1,6 +1,12 @@
 # API guide
 
-The Express API manages identity, workspace and room permissions, and saved history. Run it locally with `npm run dev` and open [localhost:4000/api-docs](http://localhost:4000/api-docs). The OpenAPI spec has the full request and response schemas. [Live Swagger UI](https://threadline-api-iess.onrender.com/api-docs) · [ReDoc](https://threadline-api-iess.onrender.com/api-docs/redoc) · [OpenAPI JSON](https://threadline-api-iess.onrender.com/openapi.json)
+The Express API manages accounts, workspace and room permissions, and saved history. Swagger and ReDoc show the request and response schemas for each endpoint.
+
+[Swagger](https://threadline-api-iess.onrender.com/api-docs) · [ReDoc](https://threadline-api-iess.onrender.com/api-docs/redoc) · [OpenAPI JSON](https://threadline-api-iess.onrender.com/openapi.json)
+
+[Endpoints](#endpoints) · [Authentication](#three-ways-to-authenticate) · [Permissions](#attribute-based-access-control-abac)
+
+For the local API explorer, start the stack with `npm run dev` and open the Swagger page. [Local Swagger](http://localhost:4000/api-docs)
 
 ## Three ways to authenticate
 

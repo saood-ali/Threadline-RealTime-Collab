@@ -1,4 +1,4 @@
-name: 🐛 Bug report
+name: Bug report
 description: Something behaves differently from how it is documented or intended.
 title: "bug: "
 labels: ["type: bug", "status: needs triage"]

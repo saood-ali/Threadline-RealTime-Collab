@@ -103,7 +103,7 @@ for (const { path, why } of wanted) {
 
   // Refuse to escape the repository, whatever the target list says.
   if (absolute !== REPO_ROOT && !absolute.startsWith(REPO_ROOT + sep)) {
-    console.error(`  ✖ refusing to delete outside the repository: ${absolute}`);
+    console.error(`  ERROR refusing to delete outside the repository: ${absolute}`);
     process.exitCode = 1;
     continue;
   }

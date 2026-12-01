@@ -10,7 +10,7 @@ permissions:
 
 jobs:
   stale:
-    name: "🧹 Sweep stale issues and pull requests"
+    name: Mark stale
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:

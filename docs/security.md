@@ -2,6 +2,8 @@
 
 The API checks current permissions on protected requests. The realtime service verifies room tickets before accepting connections. The API checks the event sender's permissions again when saving room history. [Trust boundaries](architecture.md#trust-boundaries-at-a-glance)
 
+[Secrets](#secrets-inventory) · [Session cookies](#session-cookies) · [Room tickets](#room-tickets) · [Account recovery](#recovery-codes)
+
 ## Secrets inventory
 
 | Secret | Where it belongs | What it protects |
